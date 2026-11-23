@@ -12,7 +12,14 @@
  * embaixo. Na impressão a escala volta a 1 e nada é transformado — quem
  * desfaz isso é o @media print no styles.css.
  */
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Link } from "react-router-dom";
 
 /** 210mm a 96dpi. É a largura em que o documento é escrito. */
@@ -21,10 +28,16 @@ const LARGURA_A4_PX = 794;
 interface Props {
   /** tarja de aviso no topo da folha (simulação). Sai na impressão também. */
   tarja?: string;
+  /**
+   * false esconde o botão de imprimir — usado quando a folha é um aviso
+   * ("Proposta indisponível"), e não um documento. Imprimir ali gastaria
+   * uma folha em branco.
+   */
+  imprimivel?: boolean;
   children: ReactNode;
 }
 
-export function FolhaA4({ tarja, children }: Props) {
+export function FolhaA4({ tarja, imprimivel = true, children }: Props) {
   const palco = useRef<HTMLDivElement>(null);
   const folha = useRef<HTMLElement>(null);
   const [escala, setEscala] = useState(1);
@@ -46,7 +59,9 @@ export function FolhaA4({ tarja, children }: Props) {
     setAltura((atual) => (atual === novaAltura ? atual : novaAltura));
   }, []);
 
-  useEffect(() => {
+  // useLayoutEffect, não useEffect: medir depois da pintura faria o
+  // primeiro quadro mostrar a folha em tamanho cheio antes de encolher
+  useLayoutEffect(() => {
     medir();
     const caixa = palco.current;
     const papel = folha.current;
@@ -75,9 +90,11 @@ export function FolhaA4({ tarja, children }: Props) {
         <Link to="/editor" className="btn-ghost folha-barra__voltar">
           ← Voltar
         </Link>
-        <button className="btn-primario folha-barra__imprimir" onClick={() => window.print()}>
-          Imprimir / Salvar PDF
-        </button>
+        {imprimivel && (
+          <button className="btn-primario folha-barra__imprimir" onClick={() => window.print()}>
+            Imprimir / Salvar PDF
+          </button>
+        )}
       </div>
 
       <div className="folha-palco" ref={palco} style={estilo}>

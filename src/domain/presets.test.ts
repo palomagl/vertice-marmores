@@ -327,3 +327,34 @@ describe("duplicarProjeto — copia a PEÇA, não a proposta", () => {
     expect(base.recortes.length).toBeGreaterThan(0);
   });
 });
+
+describe("formatosDoAmbiente — formato em uso nunca fica fora do seletor", () => {
+  it("projeto salvo numa Ilha em U continua vendo o U e pode sair dele", () => {
+    // regra v1 diz que ilha é linear/L, mas um projeto criado antes dessa
+    // regra está em U: sem isto o seletor abriria sem nada marcado
+    const fmts = formatosDoAmbiente("ilha", "U");
+    expect(fmts).toContain("U");
+    expect(fmts).toContain("linear");
+    expect(fmts).toContain("L");
+  });
+
+  it("o formato atual entra na ordem canônica, não no fim da lista", () => {
+    const fmts = formatosDoAmbiente("ilha", "P");
+    expect(fmts).toEqual(["linear", "L", "P"]);
+  });
+
+  it("formato atual já permitido não duplica a lista", () => {
+    expect(formatosDoAmbiente("ilha", "linear")).toEqual(["linear", "L"]);
+    expect(formatosDoAmbiente("pia", "U")).toEqual(["linear", "L", "P", "U"]);
+  });
+
+  it("vale também para peça de formato único em estado inesperado", () => {
+    const fmts = formatosDoAmbiente("nicho", "L");
+    expect(fmts).toContain("L");
+    expect(fmts).toContain(PRESETS["nicho"].formato);
+  });
+
+  it("sem formato atual, nada muda em relação à regra do ambiente", () => {
+    expect(formatosDoAmbiente("ilha")).toEqual(["linear", "L"]);
+  });
+});

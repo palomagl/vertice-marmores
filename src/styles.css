@@ -1390,6 +1390,11 @@ input[type="range"]::-moz-range-thumb {
   height: var(--folha-altura, auto);
   margin: 0 auto;
   max-width: 794px;
+  /* a folha tem 794px de largura de LAYOUT mesmo quando o scale() a
+     encolhe na tela. Sem isto ela estoura a largura do celular e a
+     página inteira ganha rolagem lateral. O que se corta aqui é só a
+     área que o scale já deixou vazia. */
+  overflow: hidden;
 }
 .folha-barra {
   max-width: 794px; margin: 0 auto 14px;
@@ -1466,8 +1471,8 @@ input[type="range"]::-moz-range-thumb {
 @media print {
   .app-ui { display: none !important; }
   .folha-wrap { background: #fff; padding: 0; }
-  /* na impressão o papel JÁ é A4: nada de escala nem de altura medida */
-  .folha-palco { height: auto !important; max-width: none; }
+  /* na impressão o papel JÁ é A4: nada de escala, altura medida nem corte */
+  .folha-palco { height: auto !important; max-width: none; overflow: visible !important; }
   .documento {
     transform: none !important;
     width: auto; max-width: none; margin: 0; padding: 0;
@@ -1609,6 +1614,9 @@ button.resumo__bloco:hover { border-color: var(--borda-forte); }
   font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .resumo__txt em { font-style: normal; font-size: 11.5px; color: var(--texto-dim); }
+/* nome de pedra é longo ("Granito Branco Siena"): dá mais largura a este
+   bloco para não truncar logo no primeiro que o cliente pergunta */
+.resumo__pedra { flex: 1.4; }
 .resumo__total { flex: 0 0 auto; min-width: 180px; }
 .resumo__total .resumo__txt strong { font-size: 19px; }
 .resumo__pendente { color: var(--texto-dim); }

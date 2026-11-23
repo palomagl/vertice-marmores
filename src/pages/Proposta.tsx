@@ -33,7 +33,7 @@ export function Proposta() {
 
   if (!orc.completo) {
     return (
-      <FolhaA4>
+      <FolhaA4 imprimivel={false}>
         <h1>Proposta indisponível</h1>
         <p>Selecione a pedra no projeto para gerar a proposta comercial.</p>
       </FolhaA4>

@@ -71,7 +71,9 @@ export function FormatoPicker() {
   // cada ambiente oferece só os formatos que fazem sentido nele — quatro
   // opções iguais em tudo convidavam a escolher "Ilha em U" na frente do
   // cliente. A regra mora em PRESETS, não aqui.
-  const formatos = formatosDoAmbiente(ambiente);
+  // passa o formato atual: projeto salvo antes desta regra (uma "Ilha em U",
+  // por exemplo) continua aparecendo marcado, com saída para outro formato
+  const formatos = formatosDoAmbiente(ambiente, formato);
 
   return (
     <div className="formato-picker">

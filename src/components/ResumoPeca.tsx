@@ -9,6 +9,7 @@
  * tudo se lê. Clicar na pedra leva para a etapa de pedra, que é o atalho
  * que o vendedor mais usa quando o cliente muda de ideia.
  */
+import { useMemo } from "react";
 import { materialPorId } from "@/domain/catalogo";
 import { AMBIENTE_LABEL, FORMATO_LABEL } from "@/domain/presets";
 import { calcularOrcamento, rotuloTotal } from "@/domain/quote";
@@ -19,8 +20,8 @@ import type { EtapaId } from "./EtapaRail";
 export function ResumoPeca({ onIr }: { onIr: (etapa: EtapaId) => void }) {
   const projeto = useProjectStore((s) => s.projeto);
   const tabela = useProjectStore((s) => s.tabela);
-  const material = projeto.material ? materialPorId(projeto.material.id) : null;
-  const orc = calcularOrcamento(projeto, tabela);
+  const material = materialPorId(projeto.material?.id);
+  const orc = useMemo(() => calcularOrcamento(projeto, tabela), [projeto, tabela]);
 
   const medidas = projeto.bancada.trechos
     .map((t) => mmParaCmLabel(t.comprimento))

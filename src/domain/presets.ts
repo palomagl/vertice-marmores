@@ -407,19 +407,34 @@ export const FORMATOS_BANCADA: Formato[] = ["linear", "L", "P", "U"];
  * só resolve. Ver o aviso naquele campo: as listas são palpite v1 e
  * precisam da confirmação da marmoraria.
  */
-export function formatosDoAmbiente(ambiente: Ambiente): Formato[] {
+export function formatosDoAmbiente(
+  ambiente: Ambiente,
+  /**
+   * Formato em que a peça está agora. Entra na lista mesmo que o ambiente
+   * normalmente não o ofereça — ver a segunda trava abaixo.
+   */
+  formatoAtual?: Formato,
+): Formato[] {
   const preset = PRESETS[ambiente];
-  if (preset.formatoFixo) return [preset.formato];
+
+  // duas travas, pelo mesmo motivo: nenhum formato realmente em uso pode
+  // ficar fora do seletor. Fora dele, o vendedor abre a etapa, não vê
+  // cartão nenhum marcado e não tem como sair daquele formato.
+  const garantir = (lista: Formato[]): Formato[] => {
+    const falta = [preset.formato, formatoAtual].filter(
+      (f): f is Formato => f != null && !lista.includes(f),
+    );
+    // mantém a ordem canônica do seletor em vez da ordem em que faltou
+    return falta.length ? FORMATOS_BANCADA.filter((f) => lista.includes(f) || falta.includes(f)) : lista;
+  };
+
+  if (preset.formatoFixo) return garantir([preset.formato]);
 
   const permitidos = preset.formatosPermitidos;
   if (!permitidos?.length) return FORMATOS_BANCADA;
 
   // a ordem do seletor é sempre a mesma, não a ordem em que foi escrito
-  const lista = FORMATOS_BANCADA.filter((f) => permitidos.includes(f));
-
-  // trava de segurança: o formato padrão do ambiente nunca pode ficar de
-  // fora da própria lista, senão o projeto nasce num formato inalcançável
-  return lista.includes(preset.formato) ? lista : [preset.formato, ...lista];
+  return garantir(FORMATOS_BANCADA.filter((f) => permitidos.includes(f)));
 }
 
 export function trechosPadrao(formato: Formato, profundidade: number): Bancada["trechos"] {
